@@ -132,6 +132,7 @@ def main() -> None:
     triple_dice = Dice([6, 6, 6])
 
     def player_turn(player) -> None:
+        roll_score: int = 0
         input("Press enter to roll the dice")
         rolls: Rolls = roll_dice(player, dice)
         roll_score += sum(rolls)

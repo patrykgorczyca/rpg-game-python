@@ -11,6 +11,7 @@ MAX_PLAYER_HEALTH: Final[int] = 200
 class Action(StrEnum):
     Attack = "Attack"
     RestoreHealth = "Restore health"
+    Bank = "Bank roll"
 
 ### TYPES ###
 type Heads = tuple[Literal["Heads"], Literal[True]]
@@ -25,6 +26,7 @@ class Player:
         self.score = 0 # used for stats after the game
         self.health = MAX_PLAYER_HEALTH
         self.upgrade = 1
+        self.banked = 0
 
 class Die:
     def __init__(self, num_sides: int):
@@ -111,6 +113,7 @@ def roll_dice(player: Player, dice: Dice) -> Rolls:
 def choose_action(player, score) -> Action:
     actions: list[Action] = [
         Action.Attack,
+        Action.Bank
     ]
     if score * player.upgrade > (MAX_PLAYER_HEALTH - player.health) and player.health < MAX_PLAYER_HEALTH:
         actions.append(Action.RestoreHealth)
@@ -129,7 +132,6 @@ def main() -> None:
     triple_dice = Dice([6, 6, 6])
 
     def player_turn(player) -> None:
-        roll_score: int = 0
         input("Press enter to roll the dice")
         rolls: Rolls = roll_dice(player, dice)
         roll_score += sum(rolls)
@@ -170,6 +172,11 @@ def main() -> None:
                 
             case Action.RestoreHealth:
                 player.health = MAX_PLAYER_HEALTH
+
+            case Action.Bank:
+                player.banked = roll_score
+                roll_score = 0
+                print(f"Banked: {player.banked}")
         
         #print(player.name + " scored " + str(score))
         player.score += roll_score
